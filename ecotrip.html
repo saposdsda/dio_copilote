@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoTrip — Calculadora de Carbono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+  /* ── Reset ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  /* ── Tokens ── */
+  :root {
+    --green-50:  #f0faf4;
+    --green-100: #d5f0e0;
+    --green-400: #34a85a;
+    --green-500: #239649;
+    --green-700: #155e30;
+    --green-900: #0b3a1d;
+
+    --amber-50:  #fffbeb;
+    --amber-400: #f59e0b;
+    --amber-700: #92400e;
+
+    --red-50:    #fef2f2;
+    --red-400:   #f87171;
+    --red-700:   #991b1b;
+
+    --gray-0:   #ffffff;
+    --gray-50:  #f8f9f8;
+    --gray-100: #f0f2f0;
+    --gray-200: #e2e6e2;
+    --gray-300: #cdd3cd;
+    --gray-400: #9ba89b;
+    --gray-500: #6b7a6b;
+    --gray-700: #374037;
+    --gray-900: #111811;
+
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.05);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,.1), 0 4px 8px rgba(0,0,0,.06);
+
+    --transition: .18s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── Base ── */
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    background: var(--gray-50);
+    color: var(--gray-900);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--green-900);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .logo-leaf {
+    width: 36px;
+    height: 36px;
+    background: var(--green-400);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -.3px;
+  }
+  .logo-text span { color: var(--green-400); }
+  .header-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    background: rgba(255,255,255,.1);
+    color: #fff;
+    border-radius: 20px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  /* ── Hero strip ── */
+  .hero-strip {
+    background: linear-gradient(135deg, var(--green-900) 0%, #1a4a2a 60%, var(--green-700) 100%);
+    padding: 3.5rem 2rem 5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-strip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(52,168,90,.25);
+    border: 1px solid rgba(52,168,90,.4);
+    color: var(--green-100);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: .75rem;
+    letter-spacing: -.5px;
+  }
+  .hero-title span { color: var(--green-400); }
+  .hero-sub {
+    font-size: 16px;
+    color: rgba(255,255,255,.65);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ── Main layout ── */
+  .main-wrap {
+    max-width: 800px;
+    margin: -2.5rem auto 4rem;
+    padding: 0 1.5rem;
+    position: relative;
+    z-index: 10;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--gray-0);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-md);
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-500);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-title i { font-size: 14px; color: var(--green-400); }
+
+  /* ── Transport buttons ── */
+  .transport-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .t-btn {
+    background: var(--gray-50);
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 14px 8px 12px;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: all var(--transition);
+    position: relative;
+  }
+  .t-btn:hover {
+    border-color: var(--green-400);
+    background: var(--green-50);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+  .t-btn i {
+    font-size: 22px;
+    color: var(--gray-400);
+    transition: color var(--transition);
+  }
+  .t-btn span {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-500);
+    letter-spacing: .02em;
+    transition: color var(--transition);
+  }
+  .t-btn.active {
+    background: var(--green-50);
+    border-color: var(--green-500);
+    border-width: 2px;
+    box-shadow: 0 0 0 3px rgba(52,168,90,.12);
+  }
+  .t-btn.active i { color: var(--green-500); }
+  .t-btn.active span { color: var(--green-700); }
+  .t-btn.active::after {
+    content: '✓';
+    position: absolute;
+    top: 5px;
+    right: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--green-500);
+  }
+
+  /* ── Profile chips ── */
+  .profile-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .p-chip {
+    border: 1.5px solid var(--gray-200);
+    border-radius: 24px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--gray-50);
+    color: var(--gray-500);
+    transition: all var(--transition);
+  }
+  .p-chip:hover { border-color: var(--green-400); background: var(--green-50); color: var(--green-700); }
+  .p-chip.active {
+    background: var(--green-500);
+    border-color: var(--green-500);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(35,150,73,.3);
+  }
+
+  /* ── Fields ── */
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 1.5rem;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-500);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .field input, .field select {
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 15px;
+    font-family: var(--font-body);
+    background: var(--gray-0);
+    color: var(--gray-900);
+    width: 100%;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    outline: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--green-400);
+    box-shadow: 0 0 0 3px rgba(52,168,90,.12);
+  }
+  .field input:hover:not(:focus), .field select:hover:not(:focus) { border-color: var(--gray-300); }
+
+  /* ── CTA Button ── */
+  .calc-btn {
+    width: 100%;
+    padding: 15px 24px;
+    background: var(--green-500);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: var(--font-body);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: .01em;
+    transition: all var(--transition);
+    box-shadow: 0 4px 12px rgba(35,150,73,.3);
+  }
+  .calc-btn:hover {
+    background: var(--green-700);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(35,150,73,.35);
+  }
+  .calc-btn:active { transform: translateY(0); }
+
+  /* ── Results ── */
+  #results { display: none; animation: fadeUp .4s ease forwards; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── Metrics grid ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .metric-card {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 1.1rem 1rem;
+    text-align: center;
+  }
+  .metric-card.highlight {
+    background: var(--green-900);
+    border-color: var(--green-700);
+  }
+  .metric-val {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--gray-900);
+    display: block;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .metric-card.highlight .metric-val { color: var(--green-400); }
+  .metric-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .metric-card.highlight .metric-lbl { color: rgba(255,255,255,.5); }
+
+  /* ── Equivalences ── */
+  .equiv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .equiv-card {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    text-align: center;
+    background: var(--gray-0);
+    transition: all var(--transition);
+  }
+  .equiv-card:hover { box-shadow: var(--shadow-sm); border-color: var(--green-100); }
+  .equiv-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--green-50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+    font-size: 18px;
+    color: var(--green-500);
+  }
+  .equiv-val {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gray-900);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .equiv-lbl { font-size: 11px; color: var(--gray-400); font-weight: 500; line-height: 1.4; }
+
+  /* ── Verdict ── */
+  .verdict {
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .verdict-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .verdict-green  { background: var(--green-50);  border: 1px solid var(--green-100); }
+  .verdict-amber  { background: var(--amber-50);  border: 1px solid #fde68a; }
+  .verdict-red    { background: var(--red-50);    border: 1px solid #fecaca; }
+  .verdict-green .verdict-icon  { background: var(--green-100);  color: var(--green-700); }
+  .verdict-amber .verdict-icon  { background: #fde68a;           color: var(--amber-700); }
+  .verdict-red   .verdict-icon  { background: #fecaca;           color: var(--red-700); }
+
+  /* ── Bar chart ── */
+  .bar-item { margin-bottom: 14px; }
+  .bar-item:last-child { margin-bottom: 0; }
+  .bar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .bar-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--gray-700);
+    font-weight: 500;
+  }
+  .bar-label i { font-size: 14px; color: var(--gray-400); }
+  .bar-you {
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--green-500);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 10px;
+    letter-spacing: .03em;
+  }
+  .bar-val { font-size: 13px; font-weight: 600; color: var(--gray-500); }
+  .bar-track {
+    height: 10px;
+    background: var(--gray-100);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width .7s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── Alternatives ── */
+  .alt-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .alt-item:last-child { border-bottom: none; }
+  .alt-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .alt-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--gray-100);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    color: var(--gray-500);
+  }
+  .alt-name { font-size: 14px; font-weight: 500; color: var(--gray-700); }
+  .alt-em   { font-size: 12px; color: var(--gray-400); margin-top: 1px; }
+  .save-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 20px;
+    letter-spacing: .02em;
+  }
+  .save-green { background: var(--green-50);  color: var(--green-700);  border: 1px solid var(--green-100); }
+  .save-red   { background: var(--red-50);    color: var(--red-700);    border: 1px solid #fecaca; }
+  .save-gray  { background: var(--gray-100);  color: var(--gray-500);   border: 1px solid var(--gray-200); }
+
+  /* ── Divider ── */
+  hr { border: none; border-top: 1px solid var(--gray-100); margin: 1.25rem 0; }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--green-900);
+    text-align: center;
+    padding: 2rem;
+    font-size: 13px;
+    color: rgba(255,255,255,.4);
+  }
+  footer strong { color: var(--green-400); font-weight: 600; }
+
+  /* ── Responsive ── */
+  @media (max-width: 560px) {
+    .hero-strip { padding: 2.5rem 1.25rem 4rem; }
+    .card { padding: 1.25rem; }
+    .transport-grid { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .t-btn { padding: 11px 4px 9px; }
+    .t-btn i { font-size: 18px; }
+    .field-grid { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+    .metrics-grid .metric-card:last-child { grid-column: span 2; }
+    .equiv-grid { grid-template-columns: 1fr 1fr; }
+    .equiv-grid .equiv-card:last-child { grid-column: span 2; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-leaf">🌿</div>
+      <span class="logo-text">Eco<span>Trip</span></span>
+    </a>
+    <span class="header-badge">Beta</span>
+  </div>
+</header>
+
+<section class="hero-strip">
+  <div class="hero-label"><i class="fa-solid fa-leaf"></i> Impacto ambiental</div>
+  <h1 class="hero-title">Quanto CO₂ sua<br><span>viagem emite?</span></h1>
+  <p class="hero-sub">Calcule a pegada de carbono do seu trajeto e descubra alternativas mais sustentáveis.</p>
+</section>
+
+<main class="main-wrap">
+
+  <!-- Formulário -->
+  <div class="card">
+    <div class="card-title"><i class="fa-solid fa-car-side"></i> Meio de transporte</div>
+    <div class="transport-grid" id="transport-grid">
+      <button class="t-btn active" data-mode="car">      <i class="fa-solid fa-car"></i><span>Carro</span></button>
+      <button class="t-btn" data-mode="moto">     <i class="fa-solid fa-motorcycle"></i><span>Moto</span></button>
+      <button class="t-btn" data-mode="bus">      <i class="fa-solid fa-bus"></i><span>Ônibus</span></button>
+      <button class="t-btn" data-mode="metro">    <i class="fa-solid fa-train-subway"></i><span>Metrô</span></button>
+      <button class="t-btn" data-mode="plane">    <i class="fa-solid fa-plane"></i><span>Avião</span></button>
+      <button class="t-btn" data-mode="ev">       <i class="fa-solid fa-bolt"></i><span>Elétrico</span></button>
+      <button class="t-btn" data-mode="bike">     <i class="fa-solid fa-bicycle"></i><span>Bicicleta</span></button>
+      <button class="t-btn" data-mode="walk">     <i class="fa-solid fa-person-walking"></i><span>A pé</span></button>
+    </div>
+
+    <div class="card-title"><i class="fa-solid fa-road"></i> Perfil do trajeto</div>
+    <div class="profile-row" id="profile-row">
+      <button class="p-chip active" data-profile="urban">🏙️ Urbano</button>
+      <button class="p-chip" data-profile="highway">🛣️ Estrada</button>
+      <button class="p-chip" data-profile="mixed">🔄 Misto</button>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="km-input">Distância por viagem (km)</label>
+        <input type="number" id="km-input" min="1" max="50000" value="50" placeholder="ex: 50">
+      </div>
+      <div class="field">
+        <label for="trips-input">Viagens por mês</label>
+        <input type="number" id="trips-input" min="1" max="365" value="20" placeholder="ex: 20">
+      </div>
+      <div class="field">
+        <label for="passengers">Passageiros no veículo</label>
+        <input type="number" id="passengers" min="1" max="80" value="1">
+      </div>
+      <div class="field">
+        <label for="fuel-type">Combustível</label>
+        <select id="fuel-type">
+          <option value="gasoline">Gasolina</option>
+          <option value="ethanol">Etanol</option>
+          <option value="diesel">Diesel</option>
+          <option value="hybrid">Híbrido</option>
+          <option value="electric">Elétrico / EV</option>
+          <option value="na">N/A</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">
+      <i class="fa-solid fa-calculator"></i> Calcular emissão de carbono
+    </button>
+  </div>
+
+  <!-- Resultados -->
+  <div id="results">
+
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-chart-simple"></i> Emissão estimada</div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-val" id="r-trip">—</span>
+          <span class="metric-lbl">kg CO₂ / viagem</span>
+        </div>
+        <div class="metric-card highlight">
+          <span class="metric-val" id="r-month">—</span>
+          <span class="metric-lbl">kg CO₂ / mês</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-val" id="r-year">—</span>
+          <span class="metric-lbl">kg CO₂ / ano</span>
+        </div>
+      </div>
+
+      <div class="card-title"><i class="fa-solid fa-arrows-left-right"></i> Equivalências</div>
+      <div class="equiv-grid">
+        <div class="equiv-card">
+          <div class="equiv-icon"><i class="fa-solid fa-tree"></i></div>
+          <span class="equiv-val" id="eq-trees">—</span>
+          <span class="equiv-lbl">árvores/ano para compensar</span>
+        </div>
+        <div class="equiv-card">
+          <div class="equiv-icon"><i class="fa-solid fa-laptop"></i></div>
+          <span class="equiv-val" id="eq-laptop">—</span>
+          <span class="equiv-lbl">horas de notebook ligado</span>
+        </div>
+        <div class="equiv-card">
+          <div class="equiv-icon"><i class="fa-solid fa-burger"></i></div>
+          <span class="equiv-val" id="eq-burger">—</span>
+          <span class="equiv-lbl">hambúrgueres equivalentes</span>
+        </div>
+      </div>
+
+      <div class="verdict" id="verdict-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-bars-progress"></i> Comparativo de modais</div>
+      <div id="bars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-seedling"></i> Alternativas mais verdes</div>
+      <div id="alts"></div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  Feito com <strong>❤ EcoTrip</strong> — os cálculos são estimativas baseadas em médias brasileiras de emissão.
+</footer>
+
+<script>
+  const factors = {
+    car:   {gasoline:0.21,  ethanol:0.084, diesel:0.27,  hybrid:0.105, electric:0.03,  na:0.21},
+    moto:  {gasoline:0.113, ethanol:0.045, diesel:0.113, hybrid:0.057, electric:0.02,  na:0.113},
+    bus:   {gasoline:0.089, ethanol:0.089, diesel:0.089, hybrid:0.089, electric:0.03,  na:0.089},
+    metro: {gasoline:0.041, ethanol:0.041, diesel:0.041, hybrid:0.041, electric:0.041, na:0.041},
+    plane: {gasoline:0.255, ethanol:0.255, diesel:0.255, hybrid:0.255, electric:0.255, na:0.255},
+    bike:  {gasoline:0,     ethanol:0,     diesel:0,     hybrid:0,     electric:0,     na:0},
+    walk:  {gasoline:0,     ethanol:0,     diesel:0,     hybrid:0,     electric:0,     na:0},
+    ev:    {gasoline:0.025, ethanol:0.025, diesel:0.025, hybrid:0.025, electric:0.025, na:0.025}
+  };
+  const profileMult = {urban:1.15, highway:0.9, mixed:1.0};
+  const modeLabels  = {car:'Carro',moto:'Moto',bus:'Ônibus',metro:'Metrô',plane:'Avião',bike:'Bicicleta',walk:'A pé',ev:'Elétrico'};
+  const modeIcons   = {
+    car:'fa-car', moto:'fa-motorcycle', bus:'fa-bus', metro:'fa-train-subway',
+    plane:'fa-plane', bike:'fa-bicycle', walk:'fa-person-walking', ev:'fa-bolt'
+  };
+  const barColors = {
+    zero: '#34a85a',
+    me:   '#155e30',
+    low:  '#6dbb8a',
+    mid:  '#f59e0b',
+    high: '#f87171'
+  };
+
+  let selMode = 'car', selProfile = 'urban';
+
+  document.getElementById('transport-grid').querySelectorAll('.t-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selMode = btn.dataset.mode;
+      updateFuelState();
+    });
+  });
+
+  document.getElementById('profile-row').querySelectorAll('.p-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.p-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      selProfile = chip.dataset.profile;
+    });
+  });
+
+  function updateFuelState() {
+    const noFuel = ['bike', 'walk', 'metro'];
+    const sel = document.getElementById('fuel-type');
+    sel.disabled = noFuel.includes(selMode);
+    if (selMode === 'ev') sel.value = 'electric';
+    if (selMode === 'bus') sel.value = 'diesel';
+  }
+
+  function calcEmission(mode, km, pass, profile, fuel) {
+    const base = factors[mode]?.[fuel] ?? factors[mode]?.na ?? 0;
+    const mult = profileMult[profile] ?? 1;
+    return (base * km * mult) / Math.max(pass, 1);
+  }
+
+  function calculate() {
+    const km     = parseFloat(document.getElementById('km-input').value) || 50;
+    const trips  = parseInt(document.getElementById('trips-input').value) || 20;
+    const pass   = parseInt(document.getElementById('passengers').value) || 1;
+    const fuel   = document.getElementById('fuel-type').value;
+
+    const perTrip  = calcEmission(selMode, km, pass, selProfile, fuel);
+    const perMonth = perTrip * trips;
+    const perYear  = perMonth * 12;
+
+    document.getElementById('r-trip').textContent  = perTrip.toFixed(2);
+    document.getElementById('r-month').textContent = perMonth.toFixed(1);
+    document.getElementById('r-year').textContent  = Math.round(perYear);
+    document.getElementById('eq-trees').textContent  = Math.max(1, Math.ceil(perYear / 21));
+    document.getElementById('eq-laptop').textContent = Math.round(perYear * 52);
+    document.getElementById('eq-burger').textContent = Math.max(0, Math.round(perYear / 2.5));
+
+    // Verdict
+    const vb = document.getElementById('verdict-box');
+    let cls, icon, text;
+    if (perYear === 0) {
+      cls='verdict-green'; icon='fa-award';
+      text='<strong>Emissão zero!</strong> Parabéns — seu transporte não emite CO₂ diretamente. Continue assim!';
+    } else if (perYear < 300) {
+      cls='verdict-green'; icon='fa-thumbs-up';
+      text='<strong>Baixo impacto.</strong> Sua pegada de carbono em transporte está abaixo da média brasileira. Ótima escolha!';
+    } else if (perYear < 1000) {
+      cls='verdict-amber'; icon='fa-triangle-exclamation';
+      text='<strong>Impacto moderado.</strong> Há oportunidades de reduzir suas emissões combinando transportes mais eficientes.';
+    } else {
+      cls='verdict-red'; icon='fa-circle-xmark';
+      text='<strong>Alto impacto.</strong> Considere substituir parte das viagens por transporte público, bicicleta ou veículo elétrico.';
+    }
+    vb.className = 'verdict ' + cls;
+    vb.innerHTML = `<div class="verdict-icon"><i class="fa-solid ${icon}"></i></div><div>${text}</div>`;
+
+    // Bar chart
+    const allModes = ['car','moto','bus','metro','ev','bike','walk'];
+    const comparisons = allModes.map(m => ({
+      mode: m,
+      em: calcEmission(m, km, pass, selProfile, fuel) * trips * 12
+    }));
+    const maxEm = Math.max(...comparisons.map(c => c.em), 0.001);
+
+    document.getElementById('bars').innerHTML = comparisons.map(c => {
+      const pct   = (c.em / maxEm * 100).toFixed(1);
+      const isMe  = c.mode === selMode;
+      const ratio = c.em / (perYear || 1);
+      const color = c.em === 0 ? barColors.zero : isMe ? barColors.me : ratio < .4 ? barColors.low : ratio < .8 ? barColors.mid : barColors.high;
+      return `
+        <div class="bar-item">
+          <div class="bar-header">
+            <span class="bar-label">
+              <i class="fa-solid ${modeIcons[c.mode]}"></i>
+              ${modeLabels[c.mode]}
+              ${isMe ? '<span class="bar-you">você</span>' : ''}
+            </span>
+            <span class="bar-val">${Math.round(c.em)} kg/ano</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct}%;background:${color}"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    // Alternatives
+    const altOptions = allModes
+      .filter(m => m !== selMode)
+      .map(m => {
+        const altEm = calcEmission(m, km, pass, selProfile, fuel) * trips * 12;
+        return { mode: m, em: altEm, save: perYear - altEm };
+      })
+      .sort((a, b) => b.save - a.save)
+      .slice(0, 5);
+
+    document.getElementById('alts').innerHTML = altOptions.map(a => {
+      const isZero  = a.em === 0;
+      const lbl     = isZero ? '100% sem emissão' : a.save > 0 ? `-${Math.round(a.save)} kg CO₂/ano` : `+${Math.round(Math.abs(a.save))} kg CO₂/ano`;
+      const cls     = isZero || a.save > 0 ? 'save-green' : a.save === 0 ? 'save-gray' : 'save-red';
+      return `
+        <div class="alt-item">
+          <div class="alt-left">
+            <div class="alt-icon"><i class="fa-solid ${modeIcons[a.mode]}"></i></div>
+            <div>
+              <div class="alt-name">${modeLabels[a.mode]}</div>
+              <div class="alt-em">${a.em.toFixed(1)} kg CO₂/ano</div>
+            </div>
+          </div>
+          <span class="save-badge ${cls}">${lbl}</span>
+        </div>`;
+    }).join('');
+
+    const resultsEl = document.getElementById('results');
+    resultsEl.style.display = 'block';
+    setTimeout(() => resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+</script>
+</body>
+</html>
